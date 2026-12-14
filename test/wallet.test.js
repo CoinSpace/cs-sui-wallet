@@ -5,8 +5,9 @@ import path from 'node:path';
 import sinon from 'sinon';
 
 import { Amount } from '@coinspace/cs-common';
-import { fromHex } from '@mysten/sui/utils';
+import { Transaction } from '@mysten/sui/transactions';
 import Wallet, { SUITransaction } from '@coinspace/cs-sui-wallet';
+import { fromBase58, fromBase64, fromHex, normalizeStructTag, toHex } from '@mysten/sui/utils';
 
 async function loadFixtires() {
   const fixtures = {};
@@ -34,6 +35,15 @@ const SECOND_ADDRESS = '0xcc2bd176a478baea9a0de7a24cd927661cc6e860d5bacecb9a138e
 const SUI_PRICE = 4.19;
 
 const FIXTURES = await loadFixtires();
+
+function balanceOf({ data }, addressBalance = 0n) {
+  const coinBalance = data.reduce((sum, item) => sum + BigInt(item.balance), 0n);
+  return {
+    balance: (coinBalance + BigInt(addressBalance)).toString(),
+    coinBalance: coinBalance.toString(),
+    addressBalance: addressBalance.toString(),
+  };
+}
 
 const sui = {
   _id: 'sui@sui',
@@ -198,7 +208,14 @@ describe('SUI Wallet', () => {
           baseURL: 'node',
           headers: sinon.match.any,
           params: sinon.match.any,
-        }).resolves(FIXTURES['coins']);
+        }).resolves(FIXTURES['coins'])
+        .withArgs({
+          seed: 'device',
+          method: 'GET',
+          url: `api/v1/token/0x2::sui::SUI/${ADDRESS}/balance`,
+          baseURL: 'node',
+          headers: sinon.match.any,
+        }).resolves(balanceOf(FIXTURES['coins']));
       const storage = sinon.mock(defaultOptionsCoin.storage);
       storage.expects('set').once().withArgs('balance', '4936421995');
       storage.expects('save').once();
@@ -225,11 +242,25 @@ describe('SUI Wallet', () => {
         .withArgs({
           seed: 'device',
           method: 'GET',
+          url: `api/v1/token/0x2::sui::SUI/${ADDRESS}/balance`,
+          baseURL: 'node',
+          headers: sinon.match.any,
+        }).resolves(balanceOf(FIXTURES['coins']))
+        .withArgs({
+          seed: 'device',
+          method: 'GET',
           url: `api/v1/token/${usdcAtSui.address}/${ADDRESS}/objects`,
           baseURL: 'node',
           headers: sinon.match.any,
           params: sinon.match.any,
-        }).resolves(FIXTURES['tokens']);
+        }).resolves(FIXTURES['tokens'])
+        .withArgs({
+          seed: 'device',
+          method: 'GET',
+          url: `api/v1/token/${usdcAtSui.address}/${ADDRESS}/balance`,
+          baseURL: 'node',
+          headers: sinon.match.any,
+        }).resolves(balanceOf(FIXTURES['tokens']));
       const storage = sinon.mock(defaultOptionsToken.storage);
       storage.expects('set').once().withArgs('balance', '700000000');
       storage.expects('save').once();
@@ -313,7 +344,14 @@ describe('SUI Wallet', () => {
             baseURL: 'node',
             headers: sinon.match.any,
             params: sinon.match.any,
-          }).resolves(FIXTURES['coins']);
+          }).resolves(FIXTURES['coins'])
+          .withArgs({
+            seed: 'device',
+            method: 'GET',
+            url: `api/v1/token/0x2::sui::SUI/${ADDRESS}/balance`,
+            baseURL: 'node',
+            headers: sinon.match.any,
+          }).resolves(balanceOf(FIXTURES['coins']));
         wallet = new Wallet({
           ...defaultOptionsCoin,
         });
@@ -355,6 +393,13 @@ describe('SUI Wallet', () => {
             headers: sinon.match.any,
             params: sinon.match.any,
           }).resolves(FIXTURES['coins'])
+          .withArgs({
+            seed: 'device',
+            method: 'GET',
+            url: `api/v1/token/0x2::sui::SUI/${ADDRESS}/balance`,
+            baseURL: 'node',
+            headers: sinon.match.any,
+          }).resolves(balanceOf(FIXTURES['coins']))
           .withArgs({
             seed: 'device',
             method: 'GET',
@@ -402,6 +447,13 @@ describe('SUI Wallet', () => {
             headers: sinon.match.any,
             params: sinon.match.any,
           }).resolves(FIXTURES['coins'])
+          .withArgs({
+            seed: 'device',
+            method: 'GET',
+            url: `api/v1/token/0x2::sui::SUI/${ADDRESS}/balance`,
+            baseURL: 'node',
+            headers: sinon.match.any,
+          }).resolves(balanceOf(FIXTURES['coins']))
           .withArgs({
             seed: 'device',
             method: 'GET',
@@ -454,6 +506,13 @@ describe('SUI Wallet', () => {
             headers: sinon.match.any,
             params: sinon.match.any,
           }).resolves(FIXTURES['coins'])
+          .withArgs({
+            seed: 'device',
+            method: 'GET',
+            url: `api/v1/token/0x2::sui::SUI/${ADDRESS}/balance`,
+            baseURL: 'node',
+            headers: sinon.match.any,
+          }).resolves(balanceOf(FIXTURES['coins']))
           .withArgs({
             seed: 'device',
             method: 'GET',
@@ -511,11 +570,25 @@ describe('SUI Wallet', () => {
           .withArgs({
             seed: 'device',
             method: 'GET',
+            url: `api/v1/token/0x2::sui::SUI/${ADDRESS}/balance`,
+            baseURL: 'node',
+            headers: sinon.match.any,
+          }).resolves(balanceOf(FIXTURES['coins']))
+          .withArgs({
+            seed: 'device',
+            method: 'GET',
             url: `api/v1/token/${usdcAtSui.address}/${ADDRESS}/objects`,
             baseURL: 'node',
             headers: sinon.match.any,
             params: sinon.match.any,
           }).resolves(FIXTURES['tokens'])
+          .withArgs({
+            seed: 'device',
+            method: 'GET',
+            url: `api/v1/token/${usdcAtSui.address}/${ADDRESS}/balance`,
+            baseURL: 'node',
+            headers: sinon.match.any,
+          }).resolves(balanceOf(FIXTURES['tokens']))
           .withArgs({
             seed: 'device',
             method: 'GET',
@@ -559,11 +632,25 @@ describe('SUI Wallet', () => {
           .withArgs({
             seed: 'device',
             method: 'GET',
+            url: `api/v1/token/0x2::sui::SUI/${ADDRESS}/balance`,
+            baseURL: 'node',
+            headers: sinon.match.any,
+          }).resolves(balanceOf({ data: [] }))
+          .withArgs({
+            seed: 'device',
+            method: 'GET',
             url: `api/v1/token/${usdcAtSui.address}/${ADDRESS}/objects`,
             baseURL: 'node',
             headers: sinon.match.any,
             params: sinon.match.any,
           }).resolves(FIXTURES['tokens'])
+          .withArgs({
+            seed: 'device',
+            method: 'GET',
+            url: `api/v1/token/${usdcAtSui.address}/${ADDRESS}/balance`,
+            baseURL: 'node',
+            headers: sinon.match.any,
+          }).resolves(balanceOf(FIXTURES['tokens']))
           .withArgs({
             seed: 'device',
             method: 'GET',
@@ -613,11 +700,25 @@ describe('SUI Wallet', () => {
           .withArgs({
             seed: 'device',
             method: 'GET',
+            url: `api/v1/token/0x2::sui::SUI/${ADDRESS}/balance`,
+            baseURL: 'node',
+            headers: sinon.match.any,
+          }).resolves(balanceOf(FIXTURES['coins']))
+          .withArgs({
+            seed: 'device',
+            method: 'GET',
             url: `api/v1/token/${usdcAtSui.address}/${ADDRESS}/objects`,
             baseURL: 'node',
             headers: sinon.match.any,
             params: sinon.match.any,
           }).resolves(FIXTURES['tokens'])
+          .withArgs({
+            seed: 'device',
+            method: 'GET',
+            url: `api/v1/token/${usdcAtSui.address}/${ADDRESS}/balance`,
+            baseURL: 'node',
+            headers: sinon.match.any,
+          }).resolves(balanceOf(FIXTURES['tokens']))
           .withArgs({
             seed: 'device',
             method: 'GET',
@@ -667,11 +768,25 @@ describe('SUI Wallet', () => {
           .withArgs({
             seed: 'device',
             method: 'GET',
+            url: `api/v1/token/0x2::sui::SUI/${ADDRESS}/balance`,
+            baseURL: 'node',
+            headers: sinon.match.any,
+          }).resolves(balanceOf(FIXTURES['coins']))
+          .withArgs({
+            seed: 'device',
+            method: 'GET',
             url: `api/v1/token/${usdcAtSui.address}/${ADDRESS}/objects`,
             baseURL: 'node',
             headers: sinon.match.any,
             params: sinon.match.any,
           }).resolves(FIXTURES['tokens'])
+          .withArgs({
+            seed: 'device',
+            method: 'GET',
+            url: `api/v1/token/${usdcAtSui.address}/${ADDRESS}/balance`,
+            baseURL: 'node',
+            headers: sinon.match.any,
+          }).resolves(balanceOf(FIXTURES['tokens']))
           .withArgs({
             seed: 'device',
             method: 'GET',
@@ -741,6 +856,13 @@ describe('SUI Wallet', () => {
         .withArgs({
           seed: 'device',
           method: 'GET',
+          url: `api/v1/token/0x2::sui::SUI/${ADDRESS}/balance`,
+          baseURL: 'node',
+          headers: sinon.match.any,
+        }).resolves(balanceOf(FIXTURES['coins']))
+        .withArgs({
+          seed: 'device',
+          method: 'GET',
           url: 'api/v1/gasPrice',
           baseURL: 'node',
           headers: sinon.match.any,
@@ -787,11 +909,25 @@ describe('SUI Wallet', () => {
         .withArgs({
           seed: 'device',
           method: 'GET',
+          url: `api/v1/token/0x2::sui::SUI/${ADDRESS}/balance`,
+          baseURL: 'node',
+          headers: sinon.match.any,
+        }).resolves(balanceOf(FIXTURES['coins']))
+        .withArgs({
+          seed: 'device',
+          method: 'GET',
           url: `api/v1/token/${usdcAtSui.address}/${ADDRESS}/objects`,
           baseURL: 'node',
           headers: sinon.match.any,
           params: sinon.match.any,
         }).resolves(FIXTURES['tokens'])
+        .withArgs({
+          seed: 'device',
+          method: 'GET',
+          url: `api/v1/token/${usdcAtSui.address}/${ADDRESS}/balance`,
+          baseURL: 'node',
+          headers: sinon.match.any,
+        }).resolves(balanceOf(FIXTURES['tokens']))
         .withArgs({
           seed: 'device',
           method: 'GET',
@@ -833,6 +969,13 @@ describe('SUI Wallet', () => {
           headers: sinon.match.any,
           params: sinon.match.any,
         }).resolves(FIXTURES['coins'])
+        .withArgs({
+          seed: 'device',
+          method: 'GET',
+          url: `api/v1/token/0x2::sui::SUI/${ADDRESS}/balance`,
+          baseURL: 'node',
+          headers: sinon.match.any,
+        }).resolves(balanceOf(FIXTURES['coins']))
         .withArgs({
           seed: 'device',
           method: 'GET',
@@ -878,6 +1021,13 @@ describe('SUI Wallet', () => {
         .withArgs({
           seed: 'device',
           method: 'GET',
+          url: `api/v1/token/0x2::sui::SUI/${ADDRESS}/balance`,
+          baseURL: 'node',
+          headers: sinon.match.any,
+        }).resolves(balanceOf({ data: Array(500).fill(FIXTURES['coins'].data[0]) }))
+        .withArgs({
+          seed: 'device',
+          method: 'GET',
           url: 'api/v1/gasPrice',
           baseURL: 'node',
           headers: sinon.match.any,
@@ -920,11 +1070,25 @@ describe('SUI Wallet', () => {
         .withArgs({
           seed: 'device',
           method: 'GET',
+          url: `api/v1/token/0x2::sui::SUI/${ADDRESS}/balance`,
+          baseURL: 'node',
+          headers: sinon.match.any,
+        }).resolves(balanceOf(FIXTURES['coins']))
+        .withArgs({
+          seed: 'device',
+          method: 'GET',
           url: `api/v1/token/${usdcAtSui.address}/${ADDRESS}/objects`,
           baseURL: 'node',
           headers: sinon.match.any,
           params: sinon.match.any,
-        }).resolves(FIXTURES['tokens']);
+        }).resolves(FIXTURES['tokens'])
+        .withArgs({
+          seed: 'device',
+          method: 'GET',
+          url: `api/v1/token/${usdcAtSui.address}/${ADDRESS}/balance`,
+          baseURL: 'node',
+          headers: sinon.match.any,
+        }).resolves(balanceOf(FIXTURES['tokens']));
       const wallet = new Wallet({
         ...defaultOptionsToken,
       });
@@ -947,11 +1111,25 @@ describe('SUI Wallet', () => {
         .withArgs({
           seed: 'device',
           method: 'GET',
+          url: `api/v1/token/0x2::sui::SUI/${ADDRESS}/balance`,
+          baseURL: 'node',
+          headers: sinon.match.any,
+        }).resolves(balanceOf(FIXTURES['coins']))
+        .withArgs({
+          seed: 'device',
+          method: 'GET',
           url: `api/v1/token/${usdcAtSui.address}/${ADDRESS}/objects`,
           baseURL: 'node',
           headers: sinon.match.any,
           params: sinon.match.any,
-        }).resolves({ data: Array(500).fill(FIXTURES['tokens'].data[0]) });
+        }).resolves({ data: Array(500).fill(FIXTURES['tokens'].data[0]) })
+        .withArgs({
+          seed: 'device',
+          method: 'GET',
+          url: `api/v1/token/${usdcAtSui.address}/${ADDRESS}/balance`,
+          baseURL: 'node',
+          headers: sinon.match.any,
+        }).resolves(balanceOf({ data: Array(500).fill(FIXTURES['tokens'].data[0]) }));
       const wallet = new Wallet({
         ...defaultOptionsToken,
       });
@@ -973,6 +1151,13 @@ describe('SUI Wallet', () => {
           headers: sinon.match.any,
           params: sinon.match.any,
         }).resolves(FIXTURES['coins'])
+        .withArgs({
+          seed: 'device',
+          method: 'GET',
+          url: `api/v1/token/0x2::sui::SUI/${ADDRESS}/balance`,
+          baseURL: 'node',
+          headers: sinon.match.any,
+        }).resolves(balanceOf(FIXTURES['coins']))
         .withArgs({
           seed: 'device',
           method: 'GET',
@@ -1035,11 +1220,25 @@ describe('SUI Wallet', () => {
         .withArgs({
           seed: 'device',
           method: 'GET',
+          url: `api/v1/token/0x2::sui::SUI/${ADDRESS}/balance`,
+          baseURL: 'node',
+          headers: sinon.match.any,
+        }).resolves(balanceOf(FIXTURES['coins']))
+        .withArgs({
+          seed: 'device',
+          method: 'GET',
           url: `api/v1/token/${usdcAtSui.address}/${ADDRESS}/objects`,
           baseURL: 'node',
           headers: sinon.match.any,
           params: sinon.match.any,
         }).resolves(FIXTURES['tokens'])
+        .withArgs({
+          seed: 'device',
+          method: 'GET',
+          url: `api/v1/token/${usdcAtSui.address}/${ADDRESS}/balance`,
+          baseURL: 'node',
+          headers: sinon.match.any,
+        }).resolves(balanceOf(FIXTURES['tokens']))
         .withArgs({
           seed: 'device',
           method: 'GET',
@@ -1102,6 +1301,13 @@ describe('SUI Wallet', () => {
         .withArgs({
           seed: 'device',
           method: 'GET',
+          url: `api/v1/token/0x2::sui::SUI/${ADDRESS}/balance`,
+          baseURL: 'node',
+          headers: sinon.match.any,
+        }).resolves(balanceOf(FIXTURES['coins']))
+        .withArgs({
+          seed: 'device',
+          method: 'GET',
           url: `api/v1/address/${ADDRESS}/transactions`,
           params: {
             cursor: undefined,
@@ -1147,11 +1353,25 @@ describe('SUI Wallet', () => {
         .withArgs({
           seed: 'device',
           method: 'GET',
+          url: `api/v1/token/0x2::sui::SUI/${ADDRESS}/balance`,
+          baseURL: 'node',
+          headers: sinon.match.any,
+        }).resolves(balanceOf(FIXTURES['coins']))
+        .withArgs({
+          seed: 'device',
+          method: 'GET',
           url: `api/v1/token/${usdcAtSui.address}/${ADDRESS}/objects`,
           baseURL: 'node',
           headers: sinon.match.any,
           params: sinon.match.any,
         }).resolves(FIXTURES['tokens'])
+        .withArgs({
+          seed: 'device',
+          method: 'GET',
+          url: `api/v1/token/${usdcAtSui.address}/${ADDRESS}/balance`,
+          baseURL: 'node',
+          headers: sinon.match.any,
+        }).resolves(balanceOf(FIXTURES['tokens']))
         .withArgs({
           seed: 'device',
           method: 'GET',
@@ -1231,6 +1451,279 @@ describe('SUI Wallet', () => {
       });
 
       assert.equal(wallet.isSettingsSupported, false);
+    });
+  });
+
+  describe('address balance', () => {
+    const SUI_TYPE = '0x2::sui::SUI';
+    const EMPTY = { data: [] };
+    const FEE = 4964000n; // estimate-coin: computation 1000000 + overhead 1000 * 1000 + storage 2964000
+    const TOKEN_FEE = 4323624n; // estimate-token
+    const CHAIN_IDENTIFIER_MAINNET = '4btiuiMPvEENsttpZC7CZ53DruC3MAgfznDbASZ7DR6S';
+
+    function stubNode(options, {
+      suiObjects = EMPTY,
+      suiAddressBalance = 0n,
+      tokenObjects = EMPTY,
+      tokenAddressBalance = 0n,
+      estimate,
+      transaction,
+    }) {
+      return sinon.stub(options, 'request').callsFake(async ({ url }) => {
+        switch (url) {
+          case `api/v1/token/${SUI_TYPE}/${ADDRESS}/objects`: return suiObjects;
+          case `api/v1/token/${SUI_TYPE}/${ADDRESS}/balance`: return balanceOf(suiObjects, suiAddressBalance);
+          case `api/v1/token/${usdcAtSui.address}/${ADDRESS}/objects`: return tokenObjects;
+          case `api/v1/token/${usdcAtSui.address}/${ADDRESS}/balance`: return balanceOf(tokenObjects, tokenAddressBalance);
+          case 'api/v1/gasPrice': return { price: '1000', epoch: '1313' };
+          case 'api/v4/csfee': return FIXTURES['csfee'];
+          case 'api/v1/transaction/dryRun': return estimate;
+          case 'api/v1/transaction/send': return transaction;
+          default: throw new Error(`Unexpected request: ${url}`);
+        }
+      });
+    }
+
+    function sentTransaction(stub) {
+      const call = stub.getCalls().find((item) => item.args[0].url === 'api/v1/transaction/send');
+      return Transaction.from(fromBase64(call.args[0].data.transaction)).getData();
+    }
+
+    // A coin reservation has version 0 and a digest that starts with the amount (u64) and the epoch (u32).
+    function assertReservation(data, amount) {
+      const [reservation] = data.gasData.payment;
+      assert.equal(reservation.version, '0');
+      const digest = new DataView(fromBase58(reservation.digest).buffer);
+      assert.equal(digest.getBigUint64(0, true), amount);
+      assert.equal(digest.getUint32(8, true), 1313);
+      assert.equal(data.expiration.$kind, 'ValidDuring');
+      assert.equal(data.expiration.ValidDuring.minEpoch, '1313');
+      assert.equal(data.expiration.ValidDuring.maxEpoch, '1314');
+      assert.equal(data.expiration.ValidDuring.chain, CHAIN_IDENTIFIER_MAINNET);
+    }
+
+    function withdrawals(data) {
+      return data.inputs
+        .filter((input) => input.$kind === 'FundsWithdrawal')
+        .map((input) => ({
+          amount: BigInt(input.FundsWithdrawal.reservation.MaxAmountU64),
+          type: normalizeStructTag(input.FundsWithdrawal.typeArg.Balance),
+        }));
+    }
+
+    // Every transfer must go to an address balance (send_funds), never as a coin object.
+    function sentFunds(data) {
+      assert.ok(!data.commands.some((command) => command.$kind === 'TransferObjects'));
+      return data.commands
+        .filter((command) => command.MoveCall?.function === 'send_funds')
+        .map(({ MoveCall }) => {
+          assert.equal(MoveCall.module, 'coin');
+          const recipient = data.inputs[MoveCall.arguments[1].Input];
+          return {
+            type: normalizeStructTag(MoveCall.typeArguments[0]),
+            address: `0x${toHex(fromBase64(recipient.Pure.bytes))}`,
+          };
+        });
+    }
+
+    async function openWallet(options) {
+      const wallet = new Wallet({ ...options });
+      await wallet.open(PUBLIC_KEY);
+      await wallet.load();
+      return wallet;
+    }
+
+    it('should load balance with address balance (coin)', async () => {
+      stubNode(defaultOptionsCoin, { suiObjects: FIXTURES['coins'], suiAddressBalance: 1_000000000n });
+      const storage = sinon.mock(defaultOptionsCoin.storage);
+      storage.expects('set').once().withArgs('balance', '5936421995');
+      storage.expects('save').once();
+      const wallet = await openWallet(defaultOptionsCoin);
+      assert.equal(wallet.balance.value, 5936421995n);
+      storage.verify();
+    });
+
+    it('should load balance with address balance only (coin)', async () => {
+      stubNode(defaultOptionsCoin, { suiAddressBalance: 73_500000000n });
+      const wallet = await openWallet(defaultOptionsCoin);
+      assert.equal(wallet.balance.value, 73_500000000n);
+    });
+
+    it('should load balance with address balance (token)', async () => {
+      stubNode(defaultOptionsToken, { tokenObjects: FIXTURES['tokens'], tokenAddressBalance: 50_000000n });
+      const wallet = await openWallet(defaultOptionsToken);
+      assert.equal(wallet.balance.value, 750_000000n);
+    });
+
+    it('should estimate max amount with address balance only (coin)', async () => {
+      stubNode(defaultOptionsCoin, { suiAddressBalance: 1_000000000n, estimate: FIXTURES['estimate-coin'] });
+      const wallet = await openWallet(defaultOptionsCoin);
+      const maxAmount = await wallet.estimateMaxAmount({ address: SECOND_ADDRESS, price: SUI_PRICE });
+      const maxTotal = 1_000000000n - FEE;
+      const csFee = await wallet.calculateCsFeeForMaxAmount({ value: maxTotal, price: SUI_PRICE });
+      assert.equal(maxAmount.value, maxTotal - csFee);
+    });
+
+    it('should estimate max amount with coin objects and address balance (coin)', async () => {
+      stubNode(defaultOptionsCoin, {
+        suiObjects: FIXTURES['coins'],
+        suiAddressBalance: 1000n,
+        estimate: FIXTURES['estimate-coin'],
+      });
+      const wallet = await openWallet(defaultOptionsCoin);
+      const maxAmount = await wallet.estimateMaxAmount({ address: SECOND_ADDRESS, price: SUI_PRICE });
+      // even a small address balance adds to the gas coin
+      const maxTotal = 4936421995n + 1000n - FEE;
+      const csFee = await wallet.calculateCsFeeForMaxAmount({ value: maxTotal, price: SUI_PRICE });
+      assert.equal(maxAmount.value, maxTotal - csFee);
+    });
+
+    it('should estimate max amount with address balance (token)', async () => {
+      stubNode(defaultOptionsToken, { tokenObjects: FIXTURES['tokens'], tokenAddressBalance: 50_000000n });
+      const wallet = await openWallet(defaultOptionsToken);
+      const maxAmount = await wallet.estimateMaxAmount({ address: SECOND_ADDRESS });
+      assert.equal(maxAmount.value, 750_000000n);
+    });
+
+    it('should create transaction from address balance only (coin)', async () => {
+      const stub = stubNode(defaultOptionsCoin, {
+        suiAddressBalance: 2_000000000n,
+        estimate: FIXTURES['estimate-coin'],
+        transaction: FIXTURES['transaction-coin'],
+      });
+      const wallet = await openWallet(defaultOptionsCoin);
+      const id = await wallet.createTransaction({
+        address: SECOND_ADDRESS,
+        amount: new Amount(1_000000000n, wallet.crypto.decimals),
+        price: SUI_PRICE,
+      }, SEED);
+      assert.equal(id, FIXTURES['transaction-coin'].digest);
+      const data = sentTransaction(stub);
+      assert.equal(data.gasData.payment.length, 1);
+      assertReservation(data, 2_000000000n);
+      assert.equal(data.gasData.budget, FEE.toString());
+      assert.deepEqual(withdrawals(data), []);
+      assert.equal(data.commands[0].SplitCoins.coin.$kind, 'GasCoin');
+      assert.deepEqual(sentFunds(data), [
+        { type: normalizeStructTag(SUI_TYPE), address: SECOND_ADDRESS },
+        { type: normalizeStructTag(SUI_TYPE), address: FIXTURES['csfee'].address },
+      ]);
+    });
+
+    it('should create transaction from coin objects and address balance (coin)', async () => {
+      const stub = stubNode(defaultOptionsCoin, {
+        suiObjects: FIXTURES['coins'],
+        suiAddressBalance: 2_000000000n,
+        estimate: FIXTURES['estimate-coin'],
+        transaction: FIXTURES['transaction-coin'],
+      });
+      const wallet = await openWallet(defaultOptionsCoin);
+      await wallet.createTransaction({
+        address: SECOND_ADDRESS,
+        amount: new Amount(5_000000000n, wallet.crypto.decimals),
+        price: SUI_PRICE,
+      }, SEED);
+      const data = sentTransaction(stub);
+      // the reservation and the coin objects make one gas coin
+      assert.equal(data.gasData.payment.length, 4);
+      assertReservation(data, 2_000000000n);
+      assert.deepEqual(withdrawals(data), []);
+      assert.equal(sentFunds(data).length, 2);
+    });
+
+    it('should create transaction from coin objects only (coin)', async () => {
+      const stub = stubNode(defaultOptionsCoin, {
+        suiObjects: FIXTURES['coins'],
+        estimate: FIXTURES['estimate-coin'],
+        transaction: FIXTURES['transaction-coin'],
+      });
+      const wallet = await openWallet(defaultOptionsCoin);
+      await wallet.createTransaction({
+        address: SECOND_ADDRESS,
+        amount: new Amount(1_000000000n, wallet.crypto.decimals),
+        price: SUI_PRICE,
+      }, SEED);
+      const data = sentTransaction(stub);
+      assert.deepEqual(
+        data.gasData.payment.map((item) => item.objectId).toSorted(),
+        FIXTURES['coins'].data.map((item) => item.coinObjectId).toSorted()
+      );
+      assert.notEqual(data.expiration?.$kind, 'ValidDuring');
+      assert.equal(sentFunds(data)[0].address, SECOND_ADDRESS);
+    });
+
+    it('should create transaction with address balances (token)', async () => {
+      const stub = stubNode(defaultOptionsToken, {
+        suiAddressBalance: 1_000000000n,
+        tokenObjects: FIXTURES['tokens'],
+        tokenAddressBalance: 50_000000n,
+        estimate: FIXTURES['estimate-token'],
+        transaction: FIXTURES['transaction-token'],
+      });
+      const wallet = await openWallet(defaultOptionsToken);
+      const id = await wallet.createTransaction({
+        address: SECOND_ADDRESS,
+        amount: new Amount(720_000000n, wallet.crypto.decimals),
+      }, SEED);
+      assert.equal(id, FIXTURES['transaction-token'].digest);
+      assert.equal(wallet.balance.value, 30_000000n);
+      const data = sentTransaction(stub);
+      // no SUI coin objects: the reservation alone pays the gas
+      assert.equal(data.gasData.payment.length, 1);
+      assertReservation(data, 1_000000000n);
+      assert.deepEqual(withdrawals(data), [{ amount: 20_000000n, type: normalizeStructTag(usdcAtSui.address) }]);
+      assert.deepEqual(sentFunds(data), [{ type: normalizeStructTag(usdcAtSui.address), address: SECOND_ADDRESS }]);
+    });
+
+    it('should create transaction from token address balance only (token)', async () => {
+      const stub = stubNode(defaultOptionsToken, {
+        suiObjects: FIXTURES['coins'],
+        tokenAddressBalance: 50_000000n,
+        estimate: FIXTURES['estimate-token'],
+        transaction: FIXTURES['transaction-token'],
+      });
+      const wallet = await openWallet(defaultOptionsToken);
+      await wallet.createTransaction({
+        address: SECOND_ADDRESS,
+        amount: new Amount(10_000000n, wallet.crypto.decimals),
+      }, SEED);
+      const data = sentTransaction(stub);
+      // the withdrawn coin holds exactly the amount and goes to the recipient whole
+      assert.deepEqual(withdrawals(data), [{ amount: 10_000000n, type: normalizeStructTag(usdcAtSui.address) }]);
+      assert.ok(!data.commands.some((command) => command.$kind === 'SplitCoins'));
+      assert.deepEqual(sentFunds(data), [{ type: normalizeStructTag(usdcAtSui.address), address: SECOND_ADDRESS }]);
+    });
+
+    it('should pay token fee from coin objects and address balance together', async () => {
+      stubNode(defaultOptionsToken, {
+        suiObjects: { data: [{ ...FIXTURES['coins'].data[0], balance: (TOKEN_FEE / 2n).toString() }] },
+        suiAddressBalance: TOKEN_FEE / 2n + 1n,
+        tokenObjects: FIXTURES['tokens'],
+        estimate: FIXTURES['estimate-token'],
+      });
+      const wallet = await openWallet(defaultOptionsToken);
+      assert.ok(await wallet.validateAmount({
+        address: SECOND_ADDRESS,
+        amount: new Amount(123n, wallet.crypto.decimals),
+      }));
+    });
+
+    it('should throw insufficient coin when SUI is below token fee', async () => {
+      stubNode(defaultOptionsToken, {
+        suiAddressBalance: TOKEN_FEE - 1n,
+        tokenObjects: FIXTURES['tokens'],
+        estimate: FIXTURES['estimate-token'],
+      });
+      const wallet = await openWallet(defaultOptionsToken);
+      await assert.rejects(async () => {
+        await wallet.validateAmount({
+          address: SECOND_ADDRESS,
+          amount: new Amount(123n, wallet.crypto.decimals),
+        });
+      }, {
+        name: 'InsufficientCoinForTransactionFeeError',
+        amount: new Amount(TOKEN_FEE, wallet.platform.decimals),
+      });
     });
   });
 });
